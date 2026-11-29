@@ -162,12 +162,16 @@ body::after {
   width: 100%;
   height: auto;
   transform: perspective(1400px) rotateX(0deg) rotateY(0deg) scale(1.001);
-  transition: transform .9s var(--ease);
+  transition: transform .9s var(--ease), filter 1.5s var(--ease);
   will-change: transform;
   backface-visibility: hidden;
 }
 
 .frame.tilting img { transition: transform .16s linear; }
+
+/* 显影：等图片解码完，再从模糊里浮出来 */
+.js .frame img { filter: blur(13px) saturate(.92); }
+.js .frame.developed img { filter: blur(0) saturate(1); }
 
 .plate { margin: 0; }
 
@@ -401,6 +405,91 @@ body::after {
   transition: transform .12s linear;
 }
 
+.spine-tick {
+  position: absolute;
+  left: -3px;
+  width: 7px;
+  height: 1px;
+  background: rgba(33, 29, 24, .22);
+  transition: width .45s var(--ease), background-color .45s var(--ease), left .45s var(--ease);
+}
+
+.spine-tick.on {
+  width: 13px;
+  left: -6px;
+  background: var(--strike);
+}
+
+.spine-tick span {
+  position: absolute;
+  left: 18px;
+  top: -4px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .12em;
+  color: var(--ink-soft);
+  opacity: 0;
+  transition: opacity .5s var(--ease);
+  white-space: nowrap;
+}
+
+.spine-tick.on span { opacity: .72; }
+
+/* 有的不愿多说：点开是个空盒子 */
+.hush-trigger {
+  font: inherit;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  letter-spacing: .02em;
+}
+
+.hush-mark {
+  font-family: var(--mono);
+  font-size: .62em;
+  margin-left: .5em;
+  display: inline-block;
+  opacity: .5;
+  transition: transform .55s var(--ease), opacity .35s var(--ease);
+}
+
+.hush-trigger:hover .hush-mark { opacity: .85; }
+.hush-trigger[aria-expanded="true"] .hush-mark { transform: rotate(135deg); opacity: .8; }
+
+.hush-box {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .75s var(--ease), opacity .5s var(--ease);
+  opacity: 0;
+}
+
+.hush-box.open {
+  max-height: 9em;
+  opacity: 1;
+}
+
+.hush-inner {
+  border: 1px dashed var(--rule);
+  min-height: 5.4em;
+  margin: 1.3em 0 .4em;
+  padding: 1.6em 1.4em;
+}
+
+.hush-caret {
+  display: inline-block;
+  width: 1px;
+  height: 1.05em;
+  background: var(--ink-soft);
+  animation: hushBlink 1.15s steps(1, end) infinite;
+}
+
+@keyframes hushBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
 @media (max-width: 1180px) {
   .spine { display: none; }
 }
@@ -427,6 +516,8 @@ body::after {
 /* ── 动效偏好 ───────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
+  .js .frame img { filter: none; }
+  .hush-caret { animation: none; opacity: .7; }
   .frame, .frame img, .break::before, .prose s::after {
     transition: none !important;
   }

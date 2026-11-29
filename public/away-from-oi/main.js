@@ -15,6 +15,13 @@
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         entry.target.classList.add('is-in');
+        const img = entry.target.querySelector('img');
+        if (!img || img.complete) {
+          entry.target.classList.add('developed');
+        } else {
+          img.addEventListener('load', () => entry.target.classList.add('developed'), { once: true });
+          if (img.decode) img.decode().then(() => entry.target.classList.add('developed')).catch(() => {});
+        }
         io.unobserve(entry.target);
       }
     }, { threshold: 0.1, rootMargin: '0px 0px -10% 0px' });
@@ -82,6 +89,7 @@
   document.body.appendChild(spine);
 
   let queued = false;
+  let sQueued = false;
   const move = () => {
     queued = false;
     const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -96,8 +104,72 @@
     requestAnimationFrame(move);
   }, { passive: true });
 
+  /* 四段刻度：初一 / 初三 / 高一 / 高二 */
+  const eras = [...document.querySelectorAll('[data-era]')].map((el) => ({ el, label: el.dataset.era }));
+  const ticks = eras.map(({ label }) => {
+    const t = document.createElement('div');
+    t.className = 'spine-tick';
+    const span = document.createElement('span');
+    span.textContent = label;
+    t.appendChild(span);
+    spine.appendChild(t);
+    return t;
+  });
+
+  let marks = [];
+
+  const placeMarks = () => {
+    const vh = window.innerHeight;
+    const max = Math.max(1, document.documentElement.scrollHeight - vh);
+    const travel = Math.max(1, spine.clientHeight - 6);
+    marks = eras.map(({ el }) => {
+      const y = el.getBoundingClientRect().top + window.scrollY;
+      return Math.min(1, Math.max(0, (y - vh * 0.72) / max));
+    });
+    marks.forEach((f, i) => {
+      ticks[i].style.top = (f * travel + 3).toFixed(1) + 'px';
+    });
+  };
+
+  // 用实时位置判断读到哪一段，别用缓存的高度
+  const lightMark = () => {
+    const line = window.innerHeight * 0.72;
+    let active = -1;
+    eras.forEach(({ el }, i) => {
+      if (el.getBoundingClientRect().top <= line) active = i;
+    });
+    ticks.forEach((t, i) => t.classList.toggle('on', i === active));
+  };
+
+  window.addEventListener('scroll', () => {
+    if (sQueued) return;
+    sQueued = true;
+    requestAnimationFrame(() => { sQueued = false; lightMark(); });
+  }, { passive: true });
+
+  window.addEventListener('load', placeMarks);
+  document.querySelectorAll('.frame img').forEach((img) => {
+    if (!img.complete) img.addEventListener('load', placeMarks, { once: true });
+  });
+
+  window.addEventListener('resize', placeMarks);
+  placeMarks();
+  lightMark();
+
   window.addEventListener('resize', move);
   move();
+
+  /* ── 有的不愿多说：点开是个空盒子 ─────────── */
+  const hushBtn = document.querySelector('.hush-trigger');
+  const hushBox = document.getElementById('hush-box');
+  if (hushBtn && hushBox) {
+    hushBtn.addEventListener('click', () => {
+      const open = hushBtn.getAttribute('aria-expanded') === 'true';
+      hushBtn.setAttribute('aria-expanded', String(!open));
+      hushBox.classList.toggle('open', !open);
+      hushBox.setAttribute('aria-hidden', String(open));
+    });
+  }
 
   /* ── 点一下台阶，照片站起来 ───────────────── */
   const splatTrigger = document.querySelector('[data-splat]');
