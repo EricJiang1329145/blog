@@ -4,6 +4,17 @@ import type { Metadata } from "next";
 import WebsiteAnalytics from "../components/WebsiteAnalytics";
 import ScrollReveal from "../components/ScrollReveal";
 
+// 单页：不进 /posts 那套排版，直接指向 public/away-from-oi/ 的静态页
+const specialEntry = {
+  title: "Away From OI",
+  description:
+    "五年前第一次听说信息竞赛，如今坐在另一所学校的考场里。一篇关于离开的长文——结尾那张台阶照片可以点开，走进去看看。",
+  date: "2026-11-29",
+  readingTime: "6 分钟 · 单页",
+  href: "/away-from-oi/",
+  tags: ["随笔", "3D"],
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Eric's Blog — 技术与人文的思考笔记",
@@ -63,6 +74,40 @@ export default async function Home() {
 
         <div className="lg:w-3/4">
           <div className="space-y-6">
+            <ScrollReveal>
+              <article className="card-paper p-6">
+                <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
+                  <div className="flex-1">
+                    <h2 className="text-xl font-semibold mb-2" style={{ fontFamily: "var(--font-serif)" }}>
+                      <a href={specialEntry.href} className="text-foreground hover:text-accent transition-colors">
+                        {specialEntry.title}
+                      </a>
+                    </h2>
+                    <p className="text-text-secondary text-sm mb-4 font-[family-name:var(--font-sans)] leading-relaxed">
+                      {specialEntry.description}
+                    </p>
+                    <div className="flex flex-wrap gap-2 mb-3">
+                      {specialEntry.tags.map((tag) => (
+                        <span key={tag} className="tag-pill">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="text-text-muted text-xs font-[family-name:var(--font-sans)] flex flex-col items-end shrink-0">
+                    <p>{specialEntry.date}</p>
+                    <p className="mt-1.5">{specialEntry.readingTime}</p>
+                  </div>
+                </div>
+                <a
+                  href={specialEntry.href}
+                  className="inline-block mt-3 text-sm text-accent hover:text-accent-secondary transition-colors font-[family-name:var(--font-sans)]"
+                >
+                  阅读 →
+                </a>
+              </article>
+            </ScrollReveal>
+
             {posts.length === 0 ? (
               <div className="text-center py-16">
                 <p className="text-text-muted text-lg font-[family-name:var(--font-sans)]">暂无文章，敬请期待...</p>
