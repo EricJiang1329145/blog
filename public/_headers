@@ -1,3 +1,9 @@
 # https://developers.cloudflare.com/workers/static-assets/headers
 /_next/static/*
   Cache-Control: public,max-age=31536000,immutable
+
+/away-from-oi/data/*
+  Cache-Control: public,max-age=604800
+
+/away-from-oi/img/*
+  Cache-Control: public,max-age=2592000
