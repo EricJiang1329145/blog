@@ -124,7 +124,7 @@
     const travel = Math.max(1, spine.clientHeight - 6);
     marks = eras.map(({ el }) => {
       const y = el.getBoundingClientRect().top + window.scrollY;
-      return Math.min(1, Math.max(0, (y - vh * 0.72) / max));
+      return Math.min(1, Math.max(0, (y - vh * 0.55) / max));
     });
     marks.forEach((f, i) => {
       ticks[i].style.top = (f * travel + 3).toFixed(1) + 'px';
@@ -133,7 +133,7 @@
 
   // 用实时位置判断读到哪一段，别用缓存的高度
   const lightMark = () => {
-    const line = window.innerHeight * 0.72;
+    const line = window.innerHeight * 0.55;
     let active = -1;
     eras.forEach(({ el }, i) => {
       if (el.getBoundingClientRect().top <= line) active = i;
